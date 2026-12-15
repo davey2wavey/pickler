@@ -300,16 +300,6 @@
     transform: scaleY(1);
   }
 }
-@keyframes rowstep {
-  0%,
-  20% {
-    opacity: 1;
-  }
-  25%,
-  100% {
-    opacity: 0.22;
-  }
-}
 .plate {
   animation: plate 4s ease-in-out infinite;
 }
@@ -317,18 +307,13 @@
   transform-origin: 110px 120px;
   animation: bend 4s ease-in-out infinite;
 }
-.row {
-  opacity: 0.22;
-  animation: rowstep 4s linear infinite;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .art * {
     animation: none !important;
   }
   .cell,
-  .tick,
-  .row {
+  .tick {
     opacity: 1;
   }
 }

@@ -1,53 +1,59 @@
 import { expect, test } from "@playwright/test";
-import projects from "../data/projects.json";
 
-const runway = projects.find((p) => p.slug === "runway");
-if (!runway) throw new Error("no runway in projects.json");
+const resume = "/David_Pickler_Resume_Technical.pdf";
 
-test("a hash on load lands in its room, and a grid tile moves the hash @smoke", async ({
-  page,
-}) => {
-  await page.goto("/#iphone");
-  await expect(page.locator("section#iphone")).toBeInViewport();
+test("home leads with who I am and a Connect that mails me @smoke", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hi, I'm David.");
+  const bar = page.getByRole("navigation", { name: "Site" });
+  await expect(bar.getByRole("link", { name: "Connect" })).toHaveAttribute(
+    "href",
+    "mailto:picklerdavid@gmail.com",
+  );
+  await expect(bar.getByRole("link", { name: "Resume" })).toHaveAttribute("href", resume);
+});
+
+test("the Regiment tile lands on its band, screens loaded @smoke", async ({ page }) => {
+  await page.goto("/");
   await page
     .getByRole("navigation", { name: "Apps" })
-    .getByRole("link", { name: /Mail Room/ })
+    .getByRole("link", { name: "Regiment" })
     .click();
-  await expect(page).toHaveURL(/#mail-room$/);
+  await expect(page).toHaveURL(/#regiment$/);
+  const band = page.locator("section#regiment");
+  await expect(band).toBeInViewport();
+  const shots = band.getByRole("img");
+  await expect(shots).toHaveCount(3);
+  for (const img of await shots.all())
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
 });
 
-test("home shows every project once and opens a project page @smoke", async ({ page }) => {
+test("the resume is served as a PDF @smoke", async ({ request }) => {
+  const res = await request.get(resume);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("application/pdf");
+});
+
+test("projects off the home page are 404s @smoke", async ({ page }) => {
+  for (const path of ["/p/runway", "/p/snaphour", "/p/nope", "/views"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+  }
+});
+
+test("at 390px nothing scrolls sideways and every link is a 44px target @smoke", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm David.");
-  await expect(page.getByTestId("project-block")).toHaveCount(projects.length);
-
-  await page
-    .locator("article#runway")
-    .getByRole("link", { name: /Learn more/ })
-    .click();
-  await expect(page).toHaveURL("/p/runway");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(runway.headline);
-  await expect(page.getByText(runway.problem)).toBeVisible();
-});
-
-test("/views and an unknown project are 404s @smoke", async ({ page }) => {
-  const views = await page.goto("/views");
-  expect(views?.status()).toBe(404);
-  const nope = await page.goto("/p/nope");
-  expect(nope?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("No such project");
-});
-
-test("connect copies the address and links to GitHub @smoke", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/#touch");
-  const touch = page.locator("section#touch");
-  await touch.getByRole("button", { name: "copy" }).click();
-  await expect(touch.getByRole("button", { name: "copied" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("picklerdavid@gmail.com");
-
-  await expect(touch.getByRole("link", { name: "GitHub" })).toHaveAttribute(
-    "href",
-    "https://github.com/davey2wavey",
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
+  expect(overflow).toBe(0);
+  for (const link of await page.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    expect(box?.height ?? 0, (await link.textContent()) ?? "").toBeGreaterThanOrEqual(44);
+  }
 });

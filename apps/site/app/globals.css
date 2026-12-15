@@ -9,8 +9,9 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
+/* Room for the floating bar when a tile jumps to a section. */
 html {
-  scroll-padding-bottom: 96px;
+  scroll-padding-top: 88px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

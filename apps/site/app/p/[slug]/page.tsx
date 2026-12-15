@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projects } from "@/data/projects";
 import { findProject } from "@/data/select";
+import { isShowcased } from "@/lib/showcase";
 import { Case } from "@/views/case/case";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// Every project page is built at build time. Anything else is a 404.
+// Only the apps on the home page get a page, built at build time. Anything else is a 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
+  return projects.filter((p) => isShowcased(p.slug)).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -1,0 +1,29 @@
+/*
+  The home page's own ground: warm paper, near-black ink, one muted grey. The app tiles,
+  band and cards bring their own two tones from projects.json as --ground and --accent.
+*/
+
+.page {
+  --paper: #f4f2ec;
+  --ink: #111111;
+  --muted: #3a3a36;
+  --tile-fg: #ffffff;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* One centered column, 1080px wide, 20px gutters. */
+.column {
+  box-sizing: border-box;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.page a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

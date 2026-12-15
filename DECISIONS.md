@@ -169,3 +169,12 @@ Reference: wahooservices.co.uk lean. Systems, terminals, hard grid. Not their pi
 - The Runway smoke job in CI now starts Supabase local and builds the app against it, the same way the nightly full e2e does. The hosted demo project is never touched by CI.
 - Why: the hosted demo was seeded relative to a day in October, so on November 1 "this month" had no rows and every PR went red. The Runway preview lookup was also coming back empty, so the job was already building locally, just pointed at the wrong database.
 - Cost: the Runway smoke no longer exercises the Vercel preview. Site and Company Log still do. If Runway needs preview coverage later, reseed the hosted demo on a schedule first.
+
+## 2026-12-15 — Home is a share-ready page with three apps
+
+- Home is one light scroll a recruiter or client reads in a minute: a floating glass bar (name, Resume, LinkedIn, Connect), "Hi, I'm David." with the open-to-work line, three app tiles, the Regiment band with real screenshots and its Dec 31 launch, Divot and Dekk as beta cards, a Websites paragraph, and "Want to work together?". Approved mock: `docs/handoff/2026-12-15-home/mock.html` (kept local, not committed).
+- Only Regiment, Divot and Dekk appear (`showcase` in `content/site.ts`). The rest stay in `projects.json`, unlinked; their `/p/[slug]` pages are not built and 404.
+- Regiment's glyph is a barbell, the same drawing as its iOS icon.
+- Gone from code: the intro crossfade, glyph grid hero, rooms, app bands, project blocks, Connect band, and `lib/rooms`. All in git history.
+- LinkedIn stays hidden until `linkedin` in `content/site.ts` has a URL. No dead links.
+- Why: everything that read as "coming soon" undercut the page for the people it is for. One real app with real screens says more than ten placeholders.

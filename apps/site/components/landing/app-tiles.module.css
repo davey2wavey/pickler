@@ -1,0 +1,32 @@
+.tiles {
+  padding-bottom: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tile {
+  flex: 1 1 200px;
+  box-sizing: border-box;
+  min-height: 112px;
+  padding: 20px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--ground);
+  color: var(--tile-fg);
+  text-decoration: none;
+}
+
+.glyph {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+}
