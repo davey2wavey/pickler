@@ -81,17 +81,19 @@ const glyphs: Record<string, ReactNode> = {
   regiment: (
     <>
       <path className="tile" d={TILE} />
-      {[62, 94, 126, 158].map((y, i) => (
-        <rect
-          key={y}
-          className={`mark ${styles.row}`}
-          x="54"
-          y={y}
-          width="112"
-          height="22"
-          rx="11"
-          style={{ animationDelay: `${i}s` }}
-        />
+      {/* A barbell, traced from the iOS app icon (1024px) onto the 200px tile. */}
+      <rect className="mark" x="29" y="115" width="162" height="10" rx="5" />
+      {(
+        [
+          [41, 96, 11, 48, 4],
+          [54.5, 87, 12.5, 66, 4.5],
+          [68.5, 107, 8, 26, 3],
+          [143.5, 107, 8, 26, 3],
+          [153, 87, 12.5, 66, 4.5],
+          [167.5, 96, 11, 48, 4],
+        ] as const
+      ).map(([x, y, w, h, r]) => (
+        <rect key={x} className="mark" x={x} y={y} width={w} height={h} rx={r} />
       ))}
     </>
   ),
@@ -380,7 +382,7 @@ export function AppGlyph({ slug, className }: { slug: string; className?: string
   const art = glyphs[slug];
   if (!art) return null;
   return (
-    <svg className={`${styles.art} ${className ?? ""}`} viewBox="10 10 200 200" aria-hidden>
+    <svg className={`${styles.art} ${className ?? ""}`} viewBox="10 20 200 200" aria-hidden>
       {art}
     </svg>
   );

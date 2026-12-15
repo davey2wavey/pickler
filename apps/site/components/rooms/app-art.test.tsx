@@ -22,3 +22,9 @@ describe("app art", () => {
       expect(hasArt(slug)).toBe(true);
   });
 });
+
+test("Regiment's glyph is a barbell: one bar and six plates on the tile", () => {
+  const { container } = render(<AppGlyph slug="regiment" />);
+  expect(container.querySelectorAll("path.tile")).toHaveLength(1);
+  expect(container.querySelectorAll("rect.mark")).toHaveLength(7);
+});

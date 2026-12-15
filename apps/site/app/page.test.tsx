@@ -1,60 +1,72 @@
 import { render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { projects } from "@/data/projects";
-import { groupByRoom, projectRooms } from "@/lib/rooms";
 import Home from "./page";
 
-const groups = groupByRoom(projects);
+const mail = "mailto:picklerdavid@gmail.com";
+const resume = "/David_Pickler_Resume_Technical.pdf";
 
-test("home renders one block per project, each inside its room", () => {
+test("the bar has my name, Resume and a Connect that mails me", () => {
   render(<Home />);
-  expect(screen.getAllByTestId("project-block")).toHaveLength(projects.length);
-  for (const room of projectRooms) {
-    const section = document.getElementById(room);
-    if (!section) throw new Error(room);
-    const blocks = within(section).getAllByTestId("project-block");
-    expect(blocks.map((block) => block.id)).toEqual(groups[room].map((p) => p.slug));
-  }
+  const bar = screen.getByRole("navigation", { name: "Site" });
+  expect(within(bar).getByRole("link", { name: "David Pickler" })).toHaveAttribute("href", "#top");
+  expect(within(bar).getByRole("link", { name: "Resume" })).toHaveAttribute("href", resume);
+  expect(within(bar).getByRole("link", { name: "Connect" })).toHaveAttribute("href", mail);
 });
 
-test("the iPhone room holds every iPhone project, branded apps as bands", () => {
+test("no LinkedIn link while the profile URL is empty", () => {
   render(<Home />);
-  const iphone = document.getElementById("iphone");
-  if (!iphone) throw new Error("iphone");
-  const blocks = within(iphone).getAllByTestId("project-block");
-  expect(blocks).toHaveLength(groups.iphone.length);
-  const branded = groups.iphone.filter((p) => p.brand).map((p) => p.slug);
-  expect(branded.length).toBeGreaterThanOrEqual(5);
-  for (const block of blocks) {
-    if (branded.includes(block.id)) expect(block).toHaveAttribute("data-band");
-    else expect(block).not.toHaveAttribute("data-band");
-  }
+  expect(screen.queryByRole("link", { name: "LinkedIn" })).not.toBeInTheDocument();
 });
 
-test("every project in the dataset renders as a band", () => {
-  render(<Home />);
-  for (const block of screen.getAllByTestId("project-block"))
-    expect(block).toHaveAttribute("data-band");
-});
-
-test("the glyph hero shows one tile per branded project, each linking to its band", () => {
-  render(<Home />);
-  const tiles = screen.getAllByTestId("hero-tile");
-  const branded = projects.filter((p) => p.brand);
-  expect(tiles).toHaveLength(branded.length);
-  expect(tiles.map((t) => t.getAttribute("href"))).toEqual(branded.map((p) => `#${p.slug}`));
-});
-
-test("the intro, the room dividers, and connect are there, and this site does not embed itself", () => {
+test("the hero says who I am and what I'm open to", () => {
   render(<Home />);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hi, I'm David.");
-  expect(screen.getAllByTestId("room-divider").map((d) => d.textContent)).toEqual(
-    expect.arrayContaining(["Web", "iPhone", "Mac", "Automation"]),
-  );
-  const touch = screen.getByRole("region", { name: "Connect." });
-  expect(within(touch).getByRole("link", { name: "Email me" })).toHaveAttribute(
-    "href",
-    "mailto:picklerdavid@gmail.com",
-  );
-  expect(screen.queryByTitle("This site demo")).not.toBeInTheDocument();
+  expect(screen.getByText("I build apps and websites.")).toBeInTheDocument();
+  expect(screen.getByText(/open to work as a Forward Deployed Engineer/)).toBeInTheDocument();
+});
+
+test("three tiles: Regiment jumps to its band, Divot and Dekk to the beta cards", () => {
+  render(<Home />);
+  const tiles = screen.getAllByTestId("app-tile");
+  expect(tiles.map((t) => [t.textContent, t.getAttribute("href")])).toEqual([
+    ["Regiment", "#regiment"],
+    ["Divot", "#beta"],
+    ["Dekk", "#beta"],
+  ]);
+  expect(document.getElementById("regiment")).not.toBeNull();
+  expect(document.getElementById("beta")).not.toBeNull();
+});
+
+test("the Regiment band has its launch date and three described screenshots", () => {
+  render(<Home />);
+  const band = screen.getByRole("region", { name: "Regiment" });
+  expect(within(band).getByText("Launching Dec 31")).toBeInTheDocument();
+  expect(within(band).getByText("In beta on TestFlight now")).toBeInTheDocument();
+  const shots = within(band).getAllByRole("img");
+  expect(shots).toHaveLength(3);
+  for (const shot of shots) expect(shot.getAttribute("alt")).toMatch(/^Regiment's .{40,}/);
+});
+
+test("Divot and Dekk sit under 'Also in beta on TestFlight'", () => {
+  render(<Home />);
+  const betaSection = screen.getByRole("region", { name: "Also in beta on TestFlight" });
+  const names = within(betaSection)
+    .getAllByRole("heading", { level: 3 })
+    .map((h) => h.textContent);
+  expect(names).toEqual(["Divot", "Dekk"]);
+});
+
+test("websites and the closing block are there; the last Connect mails me", () => {
+  render(<Home />);
+  expect(screen.getByRole("region", { name: "Websites" })).toBeInTheDocument();
+  const work = screen.getByRole("region", { name: "Want to work together?" });
+  expect(within(work).getByRole("link", { name: "Connect" })).toHaveAttribute("href", mail);
+  expect(within(work).getByRole("link", { name: "Resume" })).toHaveAttribute("href", resume);
+});
+
+test("nothing on the page links to a project page or says coming soon", () => {
+  const { container } = render(<Home />);
+  for (const a of container.querySelectorAll("a"))
+    expect(a.getAttribute("href")).not.toMatch(/^\/p\//);
+  expect(container.textContent).not.toMatch(/coming soon|placeholder|to come/i);
 });

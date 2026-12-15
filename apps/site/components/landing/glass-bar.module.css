@@ -1,0 +1,67 @@
+/* Floating glass bar. Sticky, so it stays in view the whole scroll. */
+
+.wrap {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  padding: 12px 20px 0;
+}
+
+.bar {
+  box-sizing: border-box;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 22px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 28px rgba(17, 17, 17, 0.1);
+}
+
+.name,
+.link,
+.connect {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.link {
+  font-size: 16px;
+  color: var(--ink);
+  padding: 0 14px;
+}
+
+.link:hover {
+  color: var(--muted);
+}
+
+.connect {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0 22px;
+  border-radius: 22px;
+}

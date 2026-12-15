@@ -254,9 +254,15 @@
     ],
     "metrics": [],
     "screenshots": [
+      { "src": "/shots/regiment/today.png", "alt": "Today: the day as one list", "frame": "phone" },
       {
-        "src": "/shots/regiment/01.svg",
-        "alt": "Regiment, placeholder screenshot",
+        "src": "/shots/regiment/workout-preview.png",
+        "alt": "Workout preview: time, place and moves",
+        "frame": "phone"
+      },
+      {
+        "src": "/shots/regiment/workout-player.png",
+        "alt": "Workout player: one set at a time",
         "frame": "phone"
       }
     ],
